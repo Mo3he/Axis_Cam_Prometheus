@@ -502,6 +502,10 @@ static gboolean on_api_request(GSocketService *service, GSocketConnection *conne
         if (aoa_relevant() && !aoa_pending)
             push_job(JOB_AOA);
         send_response(out, "200 OK", CONTENT_JSON, "{\"status\":\"ok\"}", FALSE);
+    } else if (get && (strcmp(request.path, "/") == 0 || g_str_has_suffix(request.path, "/api/") ||
+                       g_str_has_suffix(request.path, "/api"))) {
+        send_response(out, "200 OK", CONTENT_JSON,
+                      "{\"endpoints\":[\"settings\",\"status\",\"refresh\"],\"metrics\":\"../metrics\"}", FALSE);
     } else {
         send_response(out, "404 Not Found", CONTENT_TEXT, "not found\n", FALSE);
     }
