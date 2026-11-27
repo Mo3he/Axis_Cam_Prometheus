@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "2.0.0",
+  "resources": {
+    "dbus": {
+      "requiredMethods": [
+        "com.axis.HTTPConf1.VAPIXServiceAccounts1.GetCredentials"
+      ]
+    }
+  },
+  "acapPackageConf": {
+    "setup": {
+      "appName": "Prometheus_Exporter",
+      "friendlyName": "Prometheus Exporter",
+      "vendor": "moshe@mohome.net",
+      "vendorId": "70ee172dd9",
+      "vendorUrl": "https://github.com/Mo3he/Axis_Cam_Prometheus",
+      "version": "0.1.0",
+      "architecture": "BUILDARCH",
+      "runMode": "respawn",
+      "compatibleOsVersions": [{ "min": "11.11", "max": "13" }]
+    },
+    "configuration": {
+      "settingPage": "index.html",
+      "reverseProxy": [
+        {
+          "apiPath": "api",
+          "target": "http://localhost:2215/",
+          "access": "admin"
+        },
+        {
+          "apiPath": "metrics",
+          "target": "http://localhost:2216/",
+          "access": "viewer"
+        }
+      ],
+      "paramConfig": [
+        {
+          "name": "ExcludedTopics",
+          "default": "MQTT/Message, RecordingConfig, Media, Device/Log, AcapOnvifEvent, CameraApplicationPlatform/ObjectAnalytics/xinternal_data",
+          "type": "string"
+        },
+        { "name": "AoaInterval", "default": "15", "type": "int:min=0,max=3600" }
+      ]
+    }
+  }
+}
