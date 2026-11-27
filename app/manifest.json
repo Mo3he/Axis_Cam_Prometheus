@@ -17,7 +17,12 @@
       "version": "0.1.0",
       "architecture": "BUILDARCH",
       "runMode": "respawn",
-      "compatibleOsVersions": [{ "min": "11.11", "max": "13" }]
+      "compatibleOsVersions": [
+        {
+          "min": "11.11",
+          "max": "13"
+        }
+      ]
     },
     "configuration": {
       "settingPage": "index.html",
@@ -39,7 +44,11 @@
           "default": "MQTT/Message, RecordingConfig, Media, Device/Log, AcapOnvifEvent, CameraApplicationPlatform/ObjectAnalytics/xinternal_data",
           "type": "string"
         },
-        { "name": "AoaInterval", "default": "15", "type": "int:min=0,max=3600" }
+        {
+          "name": "AoaInterval",
+          "default": "15",
+          "type": "int:min=0,max=3600"
+        }
       ]
     }
   }
