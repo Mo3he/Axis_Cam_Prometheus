@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prometheus Exporter</title>
+    <script src="mock.js"></script>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f6f8;
+        --card: #ffffff;
+        --text: #1c1f24;
+        --muted: #5b636e;
+        --border: #d8dce2;
+        --accent: #0b6ec4;
+        --ok: #1e8e3e;
+        --bad: #c0392b;
+        --code: #eef0f3;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #16191d;
+        --card: #1e2228;
+        --text: #e7eaee;
+        --muted: #9aa3ae;
+        --border: #333a43;
+        --accent: #4da3ff;
+        --ok: #5cc27a;
+        --bad: #ff7a6b;
+        --code: #15181c;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        background: var(--bg);
+        color: var(--text);
+        font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      main {
+        max-width: 860px;
+        margin: 0 auto;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 0 0 12px;
+      }
+      section {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 12px;
+      }
+      .stat strong {
+        display: block;
+        font-size: 18px;
+      }
+      .ok {
+        color: var(--ok);
+      }
+      .bad {
+        color: var(--bad);
+      }
+      pre,
+      code {
+        background: var(--code);
+        border-radius: 6px;
+        font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      code {
+        padding: 2px 5px;
+      }
+      pre {
+        padding: 10px 12px;
+        overflow: auto;
+        margin: 8px 0;
+      }
+      #preview {
+        max-height: 420px;
+      }
+      input[type="text"],
+      input[type="number"],
+      input[type="search"] {
+        box-sizing: border-box;
+        padding: 7px 8px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--text);
+      }
+      input[type="search"] {
+        width: 100%;
+        margin-bottom: 10px;
+      }
+      button {
+        padding: 7px 14px;
+        border: 0;
+        border-radius: 6px;
+        background: var(--accent);
+        color: #fff;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid var(--border);
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      details {
+        border-top: 1px solid var(--border);
+        padding: 6px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .topic {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        padding: 4px 0 4px 18px;
+      }
+      .topic small {
+        display: block;
+        color: var(--muted);
+        word-break: break-all;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 11px;
+        padding: 0 6px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        margin-left: 6px;
+        font-weight: 400;
+      }
+      #status {
+        color: var(--muted);
+        min-height: 20px;
+        margin-top: 8px;
+      }
+      #status.error {
+        color: var(--bad);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Prometheus Exporter</h1>
+        <button class="secondary" id="theme" type="button">Theme</button>
+      </header>
+
+      <section>
+        <h2>Status</h2>
+        <div class="grid">
+          <div class="stat"><span class="muted">Event catalog</span><strong id="s-catalog">...</strong></div>
+          <div class="stat"><span class="muted">Exported topics</span><strong id="s-topics">...</strong></div>
+          <div class="stat"><span class="muted">Series</span><strong id="s-series">...</strong></div>
+          <div class="stat"><span class="muted">Object Analytics</span><strong id="s-aoa">...</strong></div>
+        </div>
+        <p id="s-error" class="bad"></p>
+      </section>
+
+      <section>
+        <h2>Scrape endpoint</h2>
+        <p>
+          <code id="endpoint"></code>
+          <span class="muted"
+            >needs a device account with at least the viewer role. Prometheus only does basic auth, which the
+            device accepts over HTTPS.</span
+          >
+        </p>
+        <pre id="scrape-config"></pre>
+        <div class="row">
+          <button class="secondary" id="copy-config" type="button">Copy scrape config</button>
+          <button class="secondary" id="show-preview" type="button">Show current metrics</button>
+        </div>
+        <pre id="preview" hidden></pre>
+      </section>
+
+      <section>
+        <h2>Events</h2>
+        <p class="muted">
+          Every event the device declares is exported unless it is unchecked here. Air quality, image health and
+          Object Analytics events get their own metric names; other events appear as
+          <code>axis_event_state</code> and <code>axis_event_value</code>.
+        </p>
+        <input type="search" id="filter" placeholder="Filter events" />
+        <div id="topics"></div>
+        <div class="row" style="margin-top: 12px">
+          <button id="save-topics" type="button">Save</button>
+          <button class="secondary" id="defaults" type="button">Restore defaults</button>
+          <button class="secondary" id="refresh" type="button">Reread device events</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Object Analytics</h2>
+        <form id="aoa-form" class="row">
+          <label for="AoaInterval">Read occupancy and crossline counts every</label>
+          <input type="number" id="AoaInterval" min="0" max="3600" style="width: 90px" />
+          <span class="muted">seconds (0 turns it off)</span>
+          <button type="submit">Save</button>
+        </form>
+      </section>
+
+      <p id="status"></p>
+    </main>
+
+    <script>
+      const APP = "Prometheus_Exporter";
+      const PARAM_CGI = "/axis-cgi/param.cgi";
+      const DEFAULT_EXCLUDED =
+        "MQTT/Message, RecordingConfig, Media, Device/Log, AcapOnvifEvent, CameraApplicationPlatform/ObjectAnalytics/xinternal_data";
+      const $ = (id) => document.getElementById(id);
+      let settings = {};
+      let topics = [];
+      // Groups the user opened or closed, kept across re-renders.
+      const groupOpen = new Map();
+
+      function setStatus(message, isError) {
+        $("status").textContent = message;
+        $("status").classList.toggle("error", Boolean(isError));
+      }
+
+      function el(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        if (className) node.className = className;
+        return node;
+      }
+
+      const storedTheme = localStorage.getItem(APP + ".theme");
+      if (storedTheme) document.documentElement.setAttribute("data-theme", storedTheme);
+      $("theme").addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem(APP + ".theme", next);
+      });
+
+      // Prefer the app's endpoint: param.cgi is missing on recorders and access controllers.
+      // It remains the fallback if the app endpoint fails.
+      async function readSettings() {
+        try {
+          const response = await fetch("api/settings", { credentials: "same-origin" });
+          if (response.ok) return response.json();
+        } catch (error) {
+          /* fall through to param.cgi */
+        }
+        const response = await fetch(`${PARAM_CGI}?action=list&group=root.${APP}`, { credentials: "same-origin" });
+        const text = await response.text();
+        if (!response.ok || /^\s*</.test(text)) throw new Error("no settings transport available");
+        const values = {};
+        for (const line of text.split(/\r?\n/)) {
+          const index = line.indexOf("=");
+          if (index < 0) continue;
+          values[line.slice(0, index).split(".").pop()] = line.slice(index + 1);
+        }
+        return values;
+      }
+
+      async function writeSettings(values) {
+        const body = Object.entries(values)
+          .map(([name, value]) => `${encodeURIComponent(name)}=${encodeURIComponent(value)}`)
+          .join("&");
+        let response = null;
+        try {
+          response = await fetch("api/settings", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body,
+          });
+        } catch (error) {
+          /* fall through to param.cgi */
+        }
+        if (response && response.ok) return;
+        if (response && response.status === 400) {
+          const result = await response.json().catch(() => ({}));
+          throw new Error(result.error || "rejected");
+        }
+        const query = Object.entries(values)
+          .map(([name, value]) => `root.${APP}.${name}=${encodeURIComponent(value)}`)
+          .join("&");
+        const fallback = await fetch(`${PARAM_CGI}?action=update&${query}`, { credentials: "same-origin" });
+        const text = await fallback.text();
+        if (!fallback.ok || !/ok/i.test(text)) throw new Error("could not write settings");
+      }
+
+      function splitList(list) {
+        return (list || "")
+          .split(/[,\n]/)
+          .map((entry) => entry.trim().replace(/\/+$/, ""))
+          .filter(Boolean);
+      }
+
+      function under(path, prefix) {
+        return path === prefix || path.startsWith(prefix + "/");
+      }
+
+      function category(path) {
+        if (path.startsWith("AirQualityMonitor/")) return "Air quality";
+        if (path.startsWith("CameraApplicationPlatform/AXISImageHealthAnalytics/")) return "Image health";
+        if (path.startsWith("CameraApplicationPlatform/ObjectAnalytics/")) return "Object Analytics";
+        if (path.startsWith("CameraApplicationPlatform/")) return "Other apps";
+        return path.split("/")[0];
+      }
+
+      const FEATURED = ["Air quality", "Image health", "Object Analytics"];
+
+      function renderTopics() {
+        const container = $("topics");
+        const filter = $("filter").value.trim().toLowerCase();
+        const groups = new Map();
+        for (const topic of topics) {
+          const haystack = `${topic.path} ${topic.name}`.toLowerCase();
+          if (filter && !haystack.includes(filter)) continue;
+          const name = category(topic.path);
+          if (!groups.has(name)) groups.set(name, []);
+          groups.get(name).push(topic);
+        }
+        const names = [...groups.keys()].sort((a, b) => {
+          const fa = FEATURED.indexOf(a);
+          const fb = FEATURED.indexOf(b);
+          if (fa !== fb) return (fa < 0 ? 99 : fa) - (fb < 0 ? 99 : fb);
+          return a.localeCompare(b);
+        });
+
+        container.replaceChildren();
+        if (!names.length) {
+          container.append(el("p", topics.length ? "No events match." : "The event catalog is not read yet.", "muted"));
+          return;
+        }
+        for (const name of names) {
+          const list = groups.get(name).sort((a, b) => a.path.localeCompare(b.path));
+          const details = el("details");
+          details.open = Boolean(filter) || (groupOpen.has(name) ? groupOpen.get(name) : FEATURED.includes(name));
+          details.addEventListener("toggle", () => {
+            if (!filter) groupOpen.set(name, details.open);
+          });
+          const summary = el("summary", name);
+          const exported = list.filter((topic) => topic.checked).length;
+          summary.append(el("span", `${exported} of ${list.length} exported`, "badge"));
+          details.append(summary);
+          for (const topic of list) {
+            const row = el("label", undefined, "topic");
+            const box = el("input");
+            box.type = "checkbox";
+            box.checked = topic.checked;
+            box.addEventListener("change", () => {
+              topic.checked = box.checked;
+              renderTopics();
+            });
+            const text = el("span", topic.name);
+            if (topic.stateful) text.append(el("span", "stateful", "badge"));
+            const fields = topic.data.map((field) => `${field.name}:${field.type}`).join(", ");
+            text.append(el("small", `${topic.path}${fields ? "  [" + fields + "]" : ""}`));
+            row.append(box, text);
+            details.append(row);
+          }
+          container.append(details);
+        }
+      }
+
+      // Keeps the user's prefixes where they still exclude only unchecked
+      // topics, and lists other unchecked topics by full path.
+      function excludedList() {
+        const kept = splitList(settings.ExcludedTopics).filter(
+          (prefix) => !topics.some((topic) => topic.checked && under(topic.path, prefix)),
+        );
+        const extra = topics
+          .filter((topic) => !topic.checked && !kept.some((prefix) => under(topic.path, prefix)))
+          .map((topic) => topic.path);
+        return [...kept, ...extra].join(", ");
+      }
+
+      function renderStatus(status) {
+        const catalog = status.catalog || {};
+        $("s-catalog").textContent = catalog.ok ? "Read" : "Not read";
+        $("s-catalog").className = catalog.ok ? "ok" : "bad";
+        $("s-topics").textContent = String(status.subscribed);
+        $("s-series").textContent =
+          String(status.series) + (status.seriesDropped ? ` (${status.seriesDropped} dropped)` : "");
+        const aoa = status.objectAnalytics || {};
+        let aoaText = "Not installed";
+        let aoaClass = "muted";
+        if (aoa.installed && !aoa.polling) aoaText = "Not polled";
+        else if (aoa.polling && aoa.ok) {
+          aoaText = `${aoa.scenarios} scenario${aoa.scenarios === 1 ? "" : "s"}`;
+          aoaClass = "ok";
+        } else if (aoa.polling && aoa.time) {
+          aoaText = "Read failed";
+          aoaClass = "bad";
+        } else if (aoa.polling) aoaText = "Starting";
+        $("s-aoa").textContent = aoaText;
+        $("s-aoa").className = aoaClass;
+        const errors = [catalog.error, aoa.polling ? aoa.error : ""].filter(Boolean);
+        $("s-error").textContent = errors.join("; ");
+      }
+
+      async function loadStatus(keepChecks) {
+        const response = await fetch("api/status", { credentials: "same-origin" });
+        if (!response.ok) throw new Error(`status: HTTP ${response.status}`);
+        const status = await response.json();
+        renderStatus(status);
+        const previous = new Map(topics.map((topic) => [topic.path, topic.checked]));
+        topics = (status.topics || []).map((topic) => ({
+          ...topic,
+          checked: keepChecks && previous.has(topic.path) ? previous.get(topic.path) : !topic.excluded,
+        }));
+        renderTopics();
+      }
+
+      function renderEndpoint() {
+        const endpoint = `https://${PREVIEW_HOST}/local/${APP}/metrics`;
+        $("endpoint").textContent = endpoint;
+        // HTTPS: with the default authentication policy the device accepts
+        // basic auth (the only kind Prometheus speaks) over HTTPS only.
+        $("scrape-config").textContent = [
+          "scrape_configs:",
+          "  - job_name: axis",
+          "    scheme: https",
+          "    tls_config:",
+          "      insecure_skip_verify: true  # or ca_file: for the device's certificate",
+          `    metrics_path: /local/${APP}/metrics`,
+          "    basic_auth:",
+          "      username: prometheus",
+          "      password: <password>",
+          "    static_configs:",
+          `      - targets: ["${PREVIEW_HOST}"]`,
+        ].join("\n");
+      }
+
+      async function load() {
+        renderEndpoint();
+        try {
+          settings = await readSettings();
+          $("AoaInterval").value = settings.AoaInterval || "15";
+          await loadStatus(false);
+          setStatus("");
+        } catch (error) {
+          setStatus(`Could not load: ${error.message}`, true);
+        }
+      }
+
+      async function save(values, message) {
+        setStatus("Saving...");
+        try {
+          await writeSettings(values);
+          Object.assign(settings, values);
+          setStatus(message);
+          setTimeout(() => loadStatus(false).catch(() => {}), 800);
+        } catch (error) {
+          setStatus(`Could not save: ${error.message}`, true);
+        }
+      }
+
+      $("filter").addEventListener("input", renderTopics);
+      $("save-topics").addEventListener("click", () =>
+        save({ ExcludedTopics: excludedList() }, "Event selection saved."),
+      );
+      $("defaults").addEventListener("click", () =>
+        save({ ExcludedTopics: DEFAULT_EXCLUDED }, "Default event selection restored."),
+      );
+      $("refresh").addEventListener("click", async () => {
+        setStatus("Rereading the device's events...");
+        try {
+          await fetch("api/refresh", { method: "POST", credentials: "same-origin" });
+          setTimeout(async () => {
+            await loadStatus(true).catch(() => {});
+            setStatus("Device events reread.");
+          }, 2500);
+        } catch (error) {
+          setStatus(`Could not reread: ${error.message}`, true);
+        }
+      });
+      $("aoa-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        save({ AoaInterval: String(Number($("AoaInterval").value) || 0) }, "Object Analytics polling saved.");
+      });
+      $("copy-config").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText($("scrape-config").textContent);
+          setStatus("Scrape config copied.");
+        } catch (error) {
+          setStatus("Copy failed; select the text instead.", true);
+        }
+      });
+      $("show-preview").addEventListener("click", async () => {
+        const preview = $("preview");
+        try {
+          const response = await fetch("metrics", { credentials: "same-origin" });
+          preview.textContent = await response.text();
+          preview.hidden = false;
+        } catch (error) {
+          setStatus(`Could not read metrics: ${error.message}`, true);
+        }
+      });
+
+      load();
+      setInterval(() => {
+        fetch("api/status", { credentials: "same-origin" })
+          .then((response) => (response.ok ? response.json() : null))
+          .then((status) => status && renderStatus(status))
+          .catch(() => {});
+      }, 10000);
+    </script>
+  </body>
+</html>
