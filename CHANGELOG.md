@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Settings can no longer hold a line break, whoever set it (settings page,
+  API or `param.cgi`): the app removes it within 30 s. AXIS OS cannot read a
+  line break back from a setting, so the next install or upgrade failed,
+  AXIS OS removed the app, and installing it again could fail the same way.
 - `THIRD_PARTY_LICENSES.txt` is now actually included in the package;
   earlier packages left it out.
 

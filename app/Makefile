@@ -1,5 +1,5 @@
 PROG = Prometheus_Exporter
-SRCS = main.c catalog.c registry.c events.c aoa.c collect.c vapix.c cJSON.c
+SRCS = main.c catalog.c registry.c events.c aoa.c collect.c vapix.c cJSON.c param_lines.c
 OBJS = $(SRCS:.c=.o)
 PKGS = axparameter axevent glib-2.0 gio-2.0 libcurl
 
