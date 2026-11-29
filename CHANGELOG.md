@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `THIRD_PARTY_LICENSES.txt` is now actually included in the package;
+  earlier packages left it out.
+
 ## 0.1.0
 
 - Initial release.
