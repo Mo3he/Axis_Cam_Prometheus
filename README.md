@@ -13,6 +13,8 @@ AXIS Image Health Analytics alarms, AXIS Object Analytics occupancy and line
 counts, and every other event the device declares. Prometheus scrapes the
 device directly; no broker, bridge or extra software is needed.
 
+**[Visit the Homepage](https://mo3he.github.io/Axis_Cam_Prometheus/)**
+
 > **Disclaimer:** Independent, community-developed ACAP package. Not an official
 > Axis product and not affiliated with, endorsed by, or supported by Axis
 > Communications AB or The Linux Foundation. Use at your own risk.
