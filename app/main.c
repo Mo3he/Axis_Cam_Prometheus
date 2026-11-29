@@ -22,6 +22,7 @@
 #include "cJSON.h"
 #include "collect.h"
 #include "events.h"
+#include "param_lines.h"
 #include "registry.h"
 #include "vapix.h"
 
@@ -362,6 +363,11 @@ static gboolean apply_settings_body(const char *body, GString *error) {
 
         gchar *name = url_decode(*pair, (gsize)(separator - *pair));
         gchar *value = url_decode(separator + 1, strlen(separator + 1));
+        gchar *clean = param_lines_clean(value);
+        if (clean) {
+            g_free(value);
+            value = clean;
+        }
         Parameter *parameter = find_parameter(name);
         GError *set_error = NULL;
 
@@ -580,6 +586,7 @@ int main(void) {
         g_clear_error(&error);
         return EXIT_FAILURE;
     }
+    param_lines_watch(parameter_handle);
     for (gsize i = 0; i < G_N_ELEMENTS(parameters); i++) {
         load_parameter(&parameters[i]);
         if (!ax_parameter_register_callback(parameter_handle, parameters[i].name, on_parameter_changed, NULL, &error))
