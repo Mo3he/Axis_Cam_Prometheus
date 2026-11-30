@@ -1,13 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 - 2026-11-29
 
+- README: Prometheus cannot scrape devices that accept Digest authentication
+  only (seen on AXIS OS 11.11).
 - Starts on AXIS OS 11.11 again: the app used an event API that only exists
   from AXIS OS 12 and stopped at start with "undefined symbol". On OS 11 it now
   falls back to the older API.
-
-## 0.1.1 - 2026-11-29
-
 - Release 0.1.1.
 - Settings can no longer hold a line break, whoever set it (settings page,
   API or `param.cgi`): the app removes it within 30 s. AXIS OS cannot read a
