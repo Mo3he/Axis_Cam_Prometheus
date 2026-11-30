@@ -104,6 +104,14 @@ scrape_configs:
       - targets: ["192.168.0.10", "192.168.0.11"]
 ```
 
+> [!NOTE]
+> Prometheus cannot scrape a device that accepts Digest authentication only.
+> An AXIS OS 11.11 test device (AXIS P7304) refused Basic auth over both HTTP
+> and HTTPS, even with **Authentication policy** set to Basic and Digest and
+> after a restart. On such devices, put a reverse proxy that adds Digest
+> authentication in front of the device, or scrape with a client that supports
+> Digest.
+
 A scrape interval of 15 to 60 seconds is typical. Every scrape returns the
 latest value of each series, and the counters keep short events from being
 missed between scrapes.
