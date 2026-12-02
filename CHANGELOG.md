@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Update the bundled cJSON to 1.7.19 (hardening fixes from upstream).
+
 ## 0.1.1 - 2026-11-29
 
 - README: Prometheus cannot scrape devices that accept Digest authentication
