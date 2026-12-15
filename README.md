@@ -252,12 +252,6 @@ events, the Object Analytics API parsing and the Prometheus text format.
 sh tests/run.sh
 ```
 
-### CI
-
-Every push builds both architectures and uploads the packages as workflow
-artifacts. Releases are cut manually with `workflow_dispatch` and created as
-drafts holding the unsigned packages.
-
 ## Links
 
 - Releases: <https://github.com/Mo3he/Axis_Cam_Prometheus/releases>
