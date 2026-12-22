@@ -507,8 +507,7 @@ static gboolean on_api_request(GSocketService *service, GSocketConnection *conne
         send_response(out, "400 Bad Request", CONTENT_TEXT, "bad request\n", FALSE);
     } else if (post && !request.has_action) {
         syslog(LOG_WARNING, "rejected POST without %s header", ACTION_HEADER);
-        send_response(out, "403 Forbidden", CONTENT_JSON,
-                      "{\"error\":\"missing " ACTION_HEADER " header\"}", FALSE);
+        send_response(out, "403 Forbidden", CONTENT_JSON, "{\"error\":\"missing " ACTION_HEADER " header\"}", FALSE);
     } else if (strstr(request.path, "settings") && get) {
         send_json(out, "200 OK", settings_json());
     } else if (strstr(request.path, "settings") && post) {
