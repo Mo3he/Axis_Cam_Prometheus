@@ -64,6 +64,10 @@ Download the EAP matching the device architecture from the
 under **Apps -> Add app** and start it. Metrics are available at once; the
 defaults export everything useful.
 
+The settings page tells when there is a newer version. For that, the browser that
+shows the page (not the camera) asks GitHub for the newest release, at most once a day
+and when you press *Check for updates*.
+
 ## Configuration
 
 **Apps -> Prometheus Exporter -> Settings** shows the status, a ready-made

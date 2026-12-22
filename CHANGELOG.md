@@ -16,6 +16,9 @@
 - New look for the app's page, like Event Engine and the camera's own pages: a
   menu on the left (Status, Settings), light and dark, and a layout for phones.
   All settings and functions are the same.
+- The page tells when there is a newer version, with a link to it, and has a
+  *Check for updates* button. The browser asks GitHub at most once a day.
+- The menu can be reduced to its icons, with the button at the left of the header.
 
 ## 0.1.1 - 2026-11-29
 
