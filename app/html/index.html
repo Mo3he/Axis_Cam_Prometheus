@@ -1,238 +1,96 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Prometheus Exporter</title>
-    <style>
-      :root {
-        color-scheme: light;
-        --bg: #f5f6f8;
-        --card: #ffffff;
-        --text: #1c1f24;
-        --muted: #5b636e;
-        --border: #d8dce2;
-        --accent: #0b6ec4;
-        --ok: #1e8e3e;
-        --bad: #c0392b;
-        --code: #eef0f3;
-      }
-      :root[data-theme="dark"] {
-        color-scheme: dark;
-        --bg: #16191d;
-        --card: #1e2228;
-        --text: #e7eaee;
-        --muted: #9aa3ae;
-        --border: #333a43;
-        --accent: #4da3ff;
-        --ok: #5cc27a;
-        --bad: #ff7a6b;
-        --code: #15181c;
-      }
-      body {
-        margin: 0;
-        padding: 24px;
-        background: var(--bg);
-        color: var(--text);
-        font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      }
-      main {
-        max-width: 860px;
-        margin: 0 auto;
-      }
-      header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 16px;
-      }
-      h1 {
-        font-size: 18px;
-        margin: 0;
-      }
-      h2 {
-        font-size: 15px;
-        margin: 0 0 12px;
-      }
-      section {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 16px;
-        margin-bottom: 16px;
-      }
-      .muted {
-        color: var(--muted);
-      }
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-        gap: 12px;
-      }
-      .stat strong {
-        display: block;
-        font-size: 18px;
-      }
-      .ok {
-        color: var(--ok);
-      }
-      .bad {
-        color: var(--bad);
-      }
-      pre,
-      code {
-        background: var(--code);
-        border-radius: 6px;
-        font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
-      }
-      code {
-        padding: 2px 5px;
-      }
-      pre {
-        padding: 10px 12px;
-        overflow: auto;
-        margin: 8px 0;
-      }
-      #preview {
-        max-height: 420px;
-      }
-      input[type="text"],
-      input[type="number"],
-      input[type="search"] {
-        box-sizing: border-box;
-        padding: 7px 8px;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        background: var(--bg);
-        color: var(--text);
-      }
-      input[type="search"] {
-        width: 100%;
-        margin-bottom: 10px;
-      }
-      button {
-        padding: 7px 14px;
-        border: 0;
-        border-radius: 6px;
-        background: var(--accent);
-        color: #fff;
-        cursor: pointer;
-      }
-      button.secondary {
-        background: transparent;
-        color: var(--muted);
-        border: 1px solid var(--border);
-      }
-      .row {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        flex-wrap: wrap;
-      }
-      details {
-        border-top: 1px solid var(--border);
-        padding: 6px 0;
-      }
-      summary {
-        cursor: pointer;
-        font-weight: 600;
-      }
-      .topic {
-        display: flex;
-        gap: 8px;
-        align-items: flex-start;
-        padding: 4px 0 4px 18px;
-      }
-      .topic small {
-        display: block;
-        color: var(--muted);
-        word-break: break-all;
-      }
-      .badge {
-        display: inline-block;
-        font-size: 11px;
-        padding: 0 6px;
-        border-radius: 8px;
-        border: 1px solid var(--border);
-        color: var(--muted);
-        margin-left: 6px;
-        font-weight: 400;
-      }
-      #status {
-        color: var(--muted);
-        min-height: 20px;
-        margin-top: 8px;
-      }
-      #status.error {
-        color: var(--bad);
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <header>
-        <h1>Prometheus Exporter</h1>
-        <button class="secondary" id="theme" type="button">Theme</button>
-      </header>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prometheus Exporter</title>
+<link rel="stylesheet" href="style.css">
+<script src="page.js"></script>
+<style>
+  nav a[data-icon="status"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 11h4.300L9 4h2l4 12 2-5h5v2h-3.600L16 20h-2L10 8l-2.300 5H2z'/%3E%3C/svg%3E"); }
+  #status { position: fixed; right: 20px; bottom: 20px; z-index: 200; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 3px 14px rgb(0 0 0 / .25); }
+  #status:empty, #s-error:empty { display: none; }
+  .card > .help { max-width: 900px; margin: -6px 0 12px; }
+  .card .toolbar { margin: 14px 0 0; }
+  dd.bad { color: var(--danger); }
+  code, pre { font-family: var(--mono); font-size: 12.5px; }
+  pre { margin: 0; padding: 10px 12px; overflow: auto; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); }
+  #preview { max-height: 420px; margin-top: 12px; }
+  #filter { flex: 1 1 200px; }
+  #topics { margin-top: 12px; }
+  details { border-top: 1px solid var(--border); padding: 8px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  .topic { display: flex; align-items: flex-start; gap: 4px; padding: 5px 0 5px 18px; }
+  .topic input { flex: none; margin-top: 3px; }
+  .topic small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+  .badge { display: inline-block; margin-left: 6px; padding: 0 6px; font-size: 11px; font-weight: 400; color: var(--muted); border: 1px solid var(--border); border-radius: 9px; }
+</style>
+</head>
+<body>
+  <header>
+    <span class="app">Prometheus Exporter</span>
+    <span id="app-state" class="state connecting" role="status"><span class="dot"></span><span id="app-state-text" class="text">Checking...</span></span>
+    <button id="theme" type="button" title="Light or dark" aria-label="Light or dark"></button>
+  </header>
+  <nav>
+    <a href="#overview" data-icon="status">Status</a>
+    <a href="#settings" data-icon="settings">Settings</a>
+    <a href="https://github.com/Mo3he/Axis_Cam_Prometheus" class="source" data-icon="source" target="_blank" rel="noopener">Source and licenses</a>
+  </nav>
 
-      <section>
-        <h2>Status</h2>
-        <div class="grid">
-          <div class="stat"><span class="muted">Event catalog</span><strong id="s-catalog">...</strong></div>
-          <div class="stat"><span class="muted">Exported topics</span><strong id="s-topics">...</strong></div>
-          <div class="stat"><span class="muted">Series</span><strong id="s-series">...</strong></div>
-          <div class="stat"><span class="muted">Object Analytics</span><strong id="s-aoa">...</strong></div>
-        </div>
-        <p id="s-error" class="bad"></p>
-      </section>
+  <main class="page">
+  <div id="status" role="status"></div>
 
-      <section>
-        <h2>Scrape endpoint</h2>
-        <p>
-          <code id="endpoint"></code>
-          <span class="muted"
-            >needs a device account with at least the viewer role. Prometheus only does basic auth, which the
-            device accepts over HTTPS.</span
-          >
-        </p>
-        <pre id="scrape-config"></pre>
-        <div class="row">
-          <button class="secondary" id="copy-config" type="button">Copy scrape config</button>
-          <button class="secondary" id="show-preview" type="button">Show current metrics</button>
-        </div>
-        <pre id="preview" hidden></pre>
-      </section>
+  <section class="view" data-view="overview">
+    <div class="title"><h1>Status</h1><span class="sub">Refreshed every 10 seconds</span></div>
+    <div class="notice bad" id="s-error" role="alert"></div>
+    <div class="card">
+      <h2>Exporter</h2>
+      <dl class="facts">
+        <div><dt>Event catalog</dt><dd id="s-catalog">...</dd></div>
+        <div><dt>Exported topics</dt><dd id="s-topics">...</dd></div>
+        <div><dt>Series</dt><dd id="s-series">...</dd></div>
+        <div><dt>Object Analytics</dt><dd id="s-aoa">...</dd></div>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>Scrape endpoint</h2>
+      <div class="help">Needs a device account with at least the viewer role. Prometheus only does basic auth, which the device accepts over HTTPS.</div>
+      <p><code id="endpoint"></code></p>
+      <pre id="scrape-config"></pre>
+      <div class="toolbar">
+        <button id="copy-config" type="button">Copy scrape config</button>
+        <button id="show-preview" type="button">Show current metrics</button>
+      </div>
+      <pre id="preview" hidden></pre>
+    </div>
+  </section>
 
-      <section>
-        <h2>Events</h2>
-        <p class="muted">
-          Every event the device declares is exported unless it is unchecked here. Air quality, image health and
-          Object Analytics events get their own metric names; other events appear as
-          <code>axis_event_state</code> and <code>axis_event_value</code>.
-        </p>
-        <input type="search" id="filter" placeholder="Filter events" />
-        <div id="topics"></div>
-        <div class="row" style="margin-top: 12px">
-          <button id="save-topics" type="button">Save</button>
-          <button class="secondary" id="defaults" type="button">Restore defaults</button>
-          <button class="secondary" id="refresh" type="button">Reread device events</button>
-        </div>
-      </section>
+  <section class="view" data-view="settings" hidden>
+    <div class="title"><h1>Settings</h1><span class="sub">What is exported</span></div>
+    <form id="aoa-form" class="card">
+      <h2>Object Analytics</h2>
+      <div class="row">
+        <label for="AoaInterval">Read occupancy and crossline counts every</label>
+        <div class="help">Seconds. 0 turns it off.</div>
+        <div class="field"><div class="with-button"><input id="AoaInterval" type="number" min="0" max="3600" autocomplete="off"><button type="submit">Save</button></div></div>
+      </div>
+    </form>
+    <div class="card">
+      <h2>Events</h2>
+      <div class="help">Every event the device declares is exported unless it is unchecked here. Air quality, image health and Object Analytics events get their own metric names; other events appear as <code>axis_event_state</code> and <code>axis_event_value</code>.</div>
+      <div class="toolbar">
+        <button id="save-topics" type="button" class="primary">Save</button>
+        <button id="defaults" type="button">Restore defaults</button>
+        <button id="refresh" type="button">Reread device events</button>
+        <input type="search" id="filter" placeholder="Filter events" aria-label="Filter events">
+      </div>
+      <div id="topics"></div>
+    </div>
+  </section>
+  </main>
 
-      <section>
-        <h2>Object Analytics</h2>
-        <form id="aoa-form" class="row">
-          <label for="AoaInterval">Read occupancy and crossline counts every</label>
-          <input type="number" id="AoaInterval" min="0" max="3600" style="width: 90px" />
-          <span class="muted">seconds (0 turns it off)</span>
-          <button type="submit">Save</button>
-        </form>
-      </section>
-
-      <p id="status"></p>
-    </main>
-
-    <script>
+<script>
       const APP = "Prometheus_Exporter";
       const PARAM_CGI = "/axis-cgi/param.cgi";
       const DEFAULT_EXCLUDED =
@@ -245,7 +103,12 @@
 
       function setStatus(message, isError) {
         $("status").textContent = message;
-        $("status").classList.toggle("error", Boolean(isError));
+        $("status").classList.toggle("err", Boolean(isError));
+      }
+
+      function setState(cls, text) {
+        $("app-state").className = "state " + cls;
+        $("app-state-text").textContent = text;
       }
 
       function el(tag, text, className) {
@@ -254,14 +117,6 @@
         if (className) node.className = className;
         return node;
       }
-
-      const storedTheme = localStorage.getItem(APP + ".theme");
-      if (storedTheme) document.documentElement.setAttribute("data-theme", storedTheme);
-      $("theme").addEventListener("click", () => {
-        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", next);
-        localStorage.setItem(APP + ".theme", next);
-      });
 
       // Prefer the app's endpoint: param.cgi is missing on recorders and access controllers.
       // It remains the fallback if the app endpoint fails.
@@ -401,6 +256,7 @@
 
       function renderStatus(status) {
         const catalog = status.catalog || {};
+        setState(catalog.ok ? "connected" : "connecting", catalog.ok ? "Ready to scrape" : "Events not read yet");
         $("s-catalog").textContent = catalog.ok ? "Read" : "Not read";
         $("s-catalog").className = catalog.ok ? "ok" : "bad";
         $("s-topics").textContent = String(status.subscribed);
@@ -464,6 +320,7 @@
           await loadStatus(false);
           setStatus("");
         } catch (error) {
+          setState("disconnected", "No answer");
           setStatus(`Could not load: ${error.message}`, true);
         }
       }
@@ -525,11 +382,10 @@
       load();
       setInterval(() => {
         fetch("api/status", { credentials: "same-origin" })
-          .then((response) => (response.ok ? response.json() : null))
-          .then((status) => status && renderStatus(status))
-          .catch(() => {});
+          .then((response) => (response.ok ? response.json() : Promise.reject()))
+          .then(renderStatus)
+          .catch(() => setState("disconnected", "No answer"));
       }, 10000);
     </script>
-  <footer style="text-align:center;font-size:12px;opacity:.7;margin:24px 0 16px">Source code and licenses: <a href="https://github.com/Mo3he/Axis_Cam_Prometheus" target="_blank" rel="noopener" style="color:inherit">github.com/Mo3he/Axis_Cam_Prometheus</a></footer>
 </body>
 </html>

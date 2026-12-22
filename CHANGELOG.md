@@ -13,6 +13,9 @@
 - A setting changed through the camera's own API (`param.cgi`) in the moment the
   app starts is now used about 5 seconds later. Before, the app could miss it
   and work with the old value until its next restart.
+- New look for the app's page, like Event Engine and the camera's own pages: a
+  menu on the left (Status, Settings), light and dark, and a layout for phones.
+  All settings and functions are the same.
 
 ## 0.1.1 - 2026-11-29
 
