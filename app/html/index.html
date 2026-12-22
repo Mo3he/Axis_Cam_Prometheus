@@ -293,7 +293,7 @@
           response = await fetch("api/settings", {
             method: "POST",
             credentials: "same-origin",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Prometheus-Action": "save" },
             body,
           });
         } catch (error) {
@@ -490,7 +490,7 @@
       $("refresh").addEventListener("click", async () => {
         setStatus("Rereading the device's events...");
         try {
-          await fetch("api/refresh", { method: "POST", credentials: "same-origin" });
+          await fetch("api/refresh", { method: "POST", credentials: "same-origin", headers: { "X-Prometheus-Action": "refresh" } });
           setTimeout(async () => {
             await loadStatus(true).catch(() => {});
             setStatus("Device events reread.");

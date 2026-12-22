@@ -398,10 +398,26 @@ static gboolean apply_settings_body(const char *body, GString *error) {
 
 typedef struct {
     gboolean valid;
+    gboolean has_action; /* carries ACTION_HEADER */
     gchar *method;
     gchar *path;
     gchar *body;
 } Request;
+
+/* Required on every POST. HTML forms cannot set custom headers, and a
+ * cross-origin fetch that does needs a CORS preflight, which the camera's web
+ * server rejects, so other sites cannot change settings with an admin's
+ * session. */
+#define ACTION_HEADER "X-Prometheus-Action"
+
+static gboolean has_action_header(const char *headers, gsize length) {
+    gchar *lower = g_ascii_strdown(headers, (gssize)length);
+    gchar *wanted = g_ascii_strdown("\r\n" ACTION_HEADER ":", -1);
+    gboolean found = strstr(lower, wanted) != NULL;
+    g_free(wanted);
+    g_free(lower);
+    return found;
+}
 
 static Request read_request(GInputStream *in) {
     Request request = {0};
@@ -434,6 +450,7 @@ static Request read_request(GInputStream *in) {
         gchar **parts = g_strsplit(line, " ", 3);
         if (parts[0] && parts[1]) {
             request.valid = TRUE;
+            request.has_action = has_action_header(buffer, header_length);
             request.method = g_strdup(parts[0]);
             request.path = g_strdup(parts[1]);
             request.body = g_strndup(buffer + header_length, total - header_length);
@@ -488,6 +505,10 @@ static gboolean on_api_request(GSocketService *service, GSocketConnection *conne
 
     if (!request.valid) {
         send_response(out, "400 Bad Request", CONTENT_TEXT, "bad request\n", FALSE);
+    } else if (post && !request.has_action) {
+        syslog(LOG_WARNING, "rejected POST without %s header", ACTION_HEADER);
+        send_response(out, "403 Forbidden", CONTENT_JSON,
+                      "{\"error\":\"missing " ACTION_HEADER " header\"}", FALSE);
     } else if (strstr(request.path, "settings") && get) {
         send_json(out, "200 OK", settings_json());
     } else if (strstr(request.path, "settings") && post) {
